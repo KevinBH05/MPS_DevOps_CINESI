@@ -2,14 +2,20 @@
 @rendermode InteractiveServer
 @using CineSi
 
-@inject CineService CineService
+
 
 <PageTitle>CinESI - Cartelera</PageTitle>
 
 <div class="fondo-cine">
+        <!-- LOGO Y NOMBRE JUNTOS ARRIBA A LA IZQUIERDA -->
+        <div class="bloque-marca">
+            <img src="images/logo-cinesi.jpg" alt="Logo" class="marca-rueda" />
+            <h1 class="marca-nombre">Cin<span>ESI</span></h1>
+        </div>
+        
     <div class="contenedor-principal">
-        <h1 class="titulo-principal">🎬 CinESI - Cartelera y Sesiones</h1>
-        <p>Selecciona una sesión para elegir tus butacas:</p>
+        
+        <p class="texto-instrucciones">Selecciona una sesión para elegir tus butacas:</p>
 
         <!-- 1. LISTADO DE SESIONES -->
         <div class="grid-sesiones">
@@ -165,7 +171,7 @@
         { 3, "https://ih1.redbubble.net/image.2357228583.8271/flat,750x,075,f-pad,750x1000,f8f8f8.jpg" }
     };
 
-    private IReadOnlyList<Sesion> sesionesDisponibles = Array.Empty<Sesion>();
+    private List<Sesion> sesionesDisponibles = new();
     private Sesion? sesionSeleccionada;
     private List<EntradaBorrador> entradasSeleccionadas = new();
     private List<Ticket>? ticketsEmitidos;
@@ -174,7 +180,25 @@
     // Se ejecuta al cargar la página: creamos las salas y sesiones usando las Factories del backend
     protected override void OnInitialized()
     {
-        sesionesDisponibles = CineService.Sesiones;
+        ISalaFactory salaGrande = new SalaGrandeFactory();
+        ISalaFactory salaPequena = new SalaPequenaFactory();
+
+        var peli1 = new Pelicula(1, "Avengers: Doomsday", 165, "Ciencia Ficción", 12);
+        var peli2 = new Pelicula(2, "Pesadilla antes de Navidad", 76, "Fantasía", 3);
+        var peli3 = new Pelicula(3, "Klaus", 96, "Comedia", 3);
+
+        var sesion1 = new Sesion(1, DateTime.Today.AddHours(18), salaGrande.CrearSala(), peli1);
+        var sesion2 = new Sesion(2, DateTime.Today.AddHours(20).AddMinutes(30), salaPequena.CrearSala(), peli2);
+        var sesion3 = new Sesion(3, DateTime.Today.AddHours(22), salaPequena.CrearSala(), peli3);
+
+        // Butaca B3 vendida de ejemplo en la sesión 1
+        var b3 = sesion1.Sala.ObtenerAsiento('B', 3);
+        sesion1.BloquearAsientos(new[] { b3 }, clienteId: 99);
+        var compraPrevia = new Compra(99, sesion1);
+        compraPrevia.AgregarEntrada(sesion1.ObtenerAsientoSesion(b3), new SinDescuento());
+        compraPrevia.Confirmar();
+
+        sesionesDisponibles = new() { sesion1, sesion2, sesion3 };
     }
 
     private void SeleccionarSesion(Sesion sesion)
