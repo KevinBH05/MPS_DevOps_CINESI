@@ -110,8 +110,23 @@
 
                     <!-- [AQUÍ IRÁ EN EL FUTURO LA OPCIÓN DE PALOMITAS] -->
 
-                    <p style="font-size: 1.3em; text-align: right; margin-top: 15px;">
-                        Total a pagar: <strong>@CalcularTotalCompra().ToString("0.00") €</strong>
+                    <div class="caja-palomitas">
+                        <div class="titulo-palomitas">🍿 ¿Quieres añadir palomitas o bebida?</div>
+                        <div class="opciones-palomitas">
+                            <button type="button" class="btn-combo @(comboSeleccionado == 0 ? "activo" : "")" @onclick="() => comboSeleccionado = 0">
+                                Sin extras (0,00 €)
+                            </button>
+                            <button type="button" class="btn-combo @(comboSeleccionado == 1 ? "activo" : "")" @onclick="() => comboSeleccionado= 1">
+                                🍿 Palomitas Medianas (+4,50 €)
+                            </button>
+                            <button type="button" class="btn-combo @(comboSeleccionado == 2 ? "activo" : "")" @onclick="() => comboSeleccionado = 2">
+                                🍿🥤 Combo Palomitas + Refresco (+7,00 €)
+                            </button>
+                        </div>
+                    </div>
+
+                    <p style="font-size: 1.2em; text-align: right;">
+                        <strong>Total:</strong> @((CalcularTotalCompra() + PrecioCombo).ToString("0.00")) €
                     </p>
 
                     @if (!string.IsNullOrEmpty(mensajeError))
@@ -144,8 +159,16 @@
                         </li>
                     }
                 </ul>
+
+                @if (comboSeleccionado > 0)
+                {
+                    <div class="extra-confirmado">
+                        🍿 Extra incluido: <strong>@NombreCombo</strong> (+@PrecioCombo.ToString("0.00") €)
+                    </div>
+                }
+
                 <p style="font-size: 1.2em; text-align: right;">
-                    <strong>Total pagado:</strong> @ticketsEmitidos.Sum(t => t.PrecioPagado).ToString("0.00") €
+                    <strong>Total pagado:</strong> @((ticketsEmitidos.Sum(t => t.PrecioPagado) + PrecioCombo).ToString("0.00")) €
                 </p>
 
                 <button class="boton-confirmar" @onclick="Reiniciar" style="margin-top: 10px;">
@@ -162,6 +185,22 @@
         public AsientoSesion AsientoSesion { get; set; } = default!;
         public string TipoDescuento { get; set; } = "Normal";
     }
+
+    private int comboSeleccionado = 0;
+
+    private decimal PrecioCombo => comboSeleccionado switch
+    {
+        1 => 4.50m,
+        2 => 7.00m,
+        _ => 0m
+    };
+
+    private string NombreCombo => comboSeleccionado switch
+    {
+        1 => "Palomitas Medianas",
+        2 => "Combo Palomitas + Refresco",
+        _ => ""
+    };
 
     // Diccionario para asociar tus imágenes a los IDs de las películas del backend
     private Dictionary<int, string> postersPorPeliculaId = new()
@@ -189,6 +228,7 @@
         ticketsEmitidos = null;
         mensajeError = null;
         entradasSeleccionadas.Clear();
+        comboSeleccionado = 0;
     }
 
     private void AlternarAsiento(AsientoSesion asientoSesion)
@@ -266,5 +306,6 @@
         entradasSeleccionadas.Clear();
         ticketsEmitidos = null;
         mensajeError = null;
+        comboSeleccionado = 0;
     }
 }
